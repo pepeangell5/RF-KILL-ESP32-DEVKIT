@@ -263,7 +263,7 @@ Web Flasher publicado:
 | Red | Enlace |
 | --- | --- |
 | Facebook | <a href="https://www.facebook.com/esp32-tools" target="_blank" rel="noopener noreferrer">esp32-tools</a> |
-| Instagram | <a href="https://www.instagram.com/pepeangelll/" target="_blank" rel="noopener noreferrer">pepeangelll</a> |
+| Instagram | <a href="https://www.instagram.com/esp32_tools/" target="_blank" rel="noopener noreferrer">esp32_tools</a> |
 | YouTube | <a href="https://www.youtube.com/@esp32-tools" target="_blank" rel="noopener noreferrer">esp32-tools</a> |
 | Pagina web | <a href="https://pepeangell.dev" target="_blank" rel="noopener noreferrer">pepeangell.dev</a> |
 
