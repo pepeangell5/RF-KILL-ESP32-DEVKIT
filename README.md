@@ -35,6 +35,8 @@ Proyecto de tesis basado en un ESP32-WROOM DevKit y dos modulos nRF24L01+ conect
 
 El montaje usa dos radios nRF24L01+ con `SCK`, `MISO` y `MOSI` compartidos. Cada modulo conserva sus propios pines `CE` y `CSN`, lo que permite controlarlos de forma independiente desde el ESP32.
 
+El firmware V2.0 aplica un barrido uniforme pseudoaleatorio sobre los 79 canales de 2402 a 2480 MHz. Un salto modular de 37 posiciones garantiza cobertura completa antes de repetir; un desplazamiento de 39 posiciones mantiene separados ambos radios y la permanencia aleatoria de 130 a 170 microsegundos evita sincronizacion con el analizador externo.
+
 [Regresar al indice](#indice)
 
 ## Hardware
@@ -127,10 +129,12 @@ Notas:
 En la version PlatformIO, los pines estan definidos directamente en `src/main.cpp`:
 
 ```cpp
-RF24 radioA(5, 17, 19909090);
-RF24 radioB(16, 4, 19909090);
-sp->begin(18, 19, 23);
+constexpr uint32_t RADIO_SPI_SPEED = 16000000;
+RF24 radioA(5, 17, RADIO_SPI_SPEED);
+RF24 radioB(16, 4, RADIO_SPI_SPEED);
 ```
+
+`RF24::begin()` utiliza el bus SPI global del ESP32: SCK 18, MISO 19 y MOSI 23.
 
 En la version Arduino IDE, la misma configuracion esta en:
 
@@ -153,13 +157,23 @@ Configuracion principal:
 
 ```ini
 [env:esp32-devkit]
-platform = espressif32
+platform = espressif32@6.4.0
 board = esp32dev
 framework = arduino
+
 monitor_speed = 115200
-upload_speed = 460800
+upload_speed = 921600
+
+upload_resetmethod = nodemcu
+board_build.flash_mode = qio
+board_build.partitions = huge_app.csv
+
+build_flags =
+    -D CORE_DEBUG_LEVEL=0
+    -D ARDUINO_LOOP_STACK_SIZE=16384
+
 lib_deps =
-    nrf24/RF24 @ ^1.4.7
+    nrf24/RF24 @ 1.6.0
 ```
 
 Compilacion:
@@ -221,6 +235,8 @@ El archivo `manifest.json` esta preparado para que el Web Flasher use una imagen
   ]
 }
 ```
+
+La imagen unificada se escribe en `0x0`, mide 336960 bytes y contiene bootloader, particiones, `boot_app0` y firmware. Su SHA-256 es `6F38BCB9FE6A32A66D0B25FE1CE57FCE3FA2118850054ECEF029E4B93EBEA4A8`.
 
 El archivo `index.html` contiene la interfaz del Web Flasher basada en `esp-web-tools`. Para que funcione desde GitHub Pages, deben existir `manifest.json` y los archivos dentro de `binarios/` en el repositorio publicado.
 
